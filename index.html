@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NetControl">
+<meta name="apple-mobile-web-app-status-bar-style"
+content="black-translucent">
+<meta name="theme-color" content="#0c0c16">
+<title>NetControl</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#0c0c16;
+ color:white;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ -webkit-tap-highlight-color:transparent;
+}
+main{
+ max-width:530px;
+ margin:auto;
+ padding:22px 17px 110px;
+ padding-top:max(22px,env(safe-area-inset-top));
+}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:22px;
+}
+.logo{
+ font-size:23px;
+ font-weight:850;
+ color:#c4a5ff;
+ direction:ltr;
+}
+.badge{
+ background:#27213d;
+ color:#c9adff;
+ padding:8px 13px;
+ font-size:12px;
+ border-radius:20px;
+}
+h1{font-size:25px;margin:10px 0}
+h2{font-size:19px;margin:16px 0}
+p{color:#aaaabd;font-size:14px;line-height:1.8}
+.card{
+ background:#181827;
+ padding:19px;
+ border:1px solid #29293d;
+ border-radius:25px;
+ margin-bottom:15px;
+}
+.hero{
+ background:linear-gradient(145deg,#30204c,#18182a);
+ text-align:center;
+}
+.ring{
+ width:195px;
+ height:195px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ margin:20px auto;
+}
+.inner{
+ width:167px;
+ height:167px;
+ background:#201a33;
+ border-radius:50%;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+}
+.big{font-size:42px;font-weight:850}
+.muted{color:#aba8be;font-size:13px}
+.green{color:#4de5b2}
+.red{color:#ff758c}
+.purple{color:#bc99ff}
+.row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+.stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.stats .card{
+ text-align:center;
+ padding:18px 8px;
+}
+.number{
+ display:block;
+ font-size:25px;
+ font-weight:800;
+ margin:10px 0;
+}
+button,.button{
+ display:block;
+ background:#8253e8;
+ color:white;
+ font-family:inherit;
+ font-size:16px;
+ font-weight:bold;
+ border:0;
+ border-radius:15px;
+ padding:15px;
+ width:100%;
+ text-align:center;
+ text-decoration:none;
+ cursor:pointer;
+ margin:9px 0;
+}
+button:active,.button:active{opacity:.7}
+.secondary{background:#2b2b42}
+.danger{background:#432331;color:#ff9bad}
+.small{
+ width:auto;
+ font-size:13px;
+ padding:10px 14px;
+}
+input{
+ width:100%;
+ background:#10101c;
+ color:white;
+ border:1px solid #37374b;
+ font-size:16px;
+ padding:15px;
+ border-radius:13px;
+ margin:8px 0 13px;
+ font-family:inherit;
+}
+input:focus{
+ outline:2px solid #906aff;
+}
+label{font-size:14px;color:#cac8df}
+.progress{
+ width:100%;
+ height:9px;
+ background:#343449;
+ border-radius:9px;
+ overflow:hidden;
+ margin:14px 0;
+}
+.fill{
+ height:100%;
+ background:#9c76ff;
+ border-radius:9px;
+}
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ display:flex;
+ background:#171725f5;
+ border-top:1px solid #2b2b40;
+ padding:7px 5px;
+ padding-bottom:max(9px,env(safe-area-inset-bottom));
+ backdrop-filter:blur(18px);
+ z-index:10;
+}
+nav button{
+ background:transparent;
+ color:#9898ae;
+ font-size:12px;
+ padding:8px 2px;
+ margin:0;
+}
+nav button span{
+ display:block;
+ font-size:22px;
+ margin-bottom:6px;
+}
+nav button.active{color:#c6a6ff;background:#302447}
+.page{display:none}
+.page.active{display:block}
+.notice{
+ background:#352538;
+ color:#ffb0bd;
+ padding:14px;
+ margin:12px 0;
+ border-radius:15px;
+ font-size:14px;
+ line-height:1.7;
+}
+.deviceName{
+ overflow-wrap:anywhere;
+ font-size:18px;
+ font-weight:bold;
+}
+center{color:#85859c;font-size:12px;margin:20px 0}
+hr{border:0;border-top:1px solid #303044;margin:18px 0}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+<div class="logo">◉ NetControl</div>
+<div class="badge">WE • إدارة يدوية</div>
+</header>
+
+<div id="storageWarning"></div>
+
+<section class="page active" id="home">
+<h1>أهلاً يا أحمد 👋</h1>
+<p>تابع باقتك وتحكم في ميزانية الإنترنت</p>
+
+<div class="card hero">
+<div class="muted">الباقة الشهرية المتبقية</div>
+
+<div class="ring" id="ring">
+<div class="inner">
+<div class="big" id="remaining">40</div>
+<div class="muted">جيجابايت</div>
+<h2 class="green" id="percent">19%</h2>
+</div>
+</div>
+
+<div class="row">
+<div>
+<div class="muted">المستهلك</div>
+<h2 id="used">170 GB</h2>
+</div>
+<div>
+<div class="muted">الإجمالي</div>
+<h2 id="total">210 GB</h2>
+</div>
+</div>
+
+<button onclick="updateBalance()">تحديث الرصيد المتبقي</button>
+</div>
+
+<div class="stats">
+<div class="card">
+<div class="muted">أيام التجديد</div>
+<b class="number purple" id="days">--</b>
+<div class="muted">يوم متبقي</div>
+</div>
+
+<div class="card">
+<div class="muted">المسموح يوميًا</div>
+<b class="number green" id="daily">--</b>
+<div class="muted">جيجابايت</div>
+</div>
+</div>
+
+<div id="warning"></div>
+
+<div class="card">
+<div class="row">
+<b>📅 موعد التجديد</b>
+<span class="purple" id="renewDate"></span>
+</div>
+<hr>
+<div class="row">
+<b>📱 الأجهزة المسجلة</b>
+<span id="count" class="green">0</span>
+</div>
+<hr>
+<div class="row">
+<b>📦 الحصص المخصصة</b>
+<span id="allocated"></span>
+</div>
+<hr>
+<div class="row">
+<b>📊 آخر تحديث للرصيد</b>
+<span class="muted" id="lastUpdated"></span>
+</div>
+</div>
+
+<button onclick="showPage('devices',1)">
+إدارة الأجهزة وتوزيع الباقة
+</button>
+
+<a class="button secondary"
+href="http://192.168.29.1"
+target="_blank" rel="noopener noreferrer">
+🌐 فتح إعدادات الراوتر
+</a>
+
+<a class="button secondary"
+href="https://te.eg/"
+target="_blank" rel="noopener noreferrer">
+🟣 موقع WE الرسمي
+</a>
+</section>
+
+<section class="page" id="devices">
+<h1>📱 إدارة الأجهزة</h1>
+<p>أضف الأجهزة وحدد حصة شهرية لكل جهاز.</p>
+
+<div class="card">
+<label>اسم الجهاز</label>
+<input id="deviceName" maxlength="50"
+placeholder="مثال: موبايل أحمد">
+
+<label>الحصة الشهرية بالجيجا</label>
+<input id="quota" inputmode="decimal"
+placeholder="مثال: 30">
+
+<button onclick="addDevice()">＋ إضافة جهاز</button>
+</div>
+
+<div class="card">
+<div class="row">
+<b>متاح للتوزيع من إجمالي الباقة</b>
+<span class="green" id="freeQuota"></span>
+</div>
+</div>
+
+<div id="deviceList"></div>
+
+<p>الحصص للتخطيط والمتابعة اليدوية فقط.
+تسجيل استهلاك جهاز لا يخصم من الرصيد الرئيسي،
+لتجنب احتساب الاستهلاك مرتين.</p>
+</section>
+
+<section class="page" id="reports">
+<h1>📊 تقارير الاستهلاك</h1>
+
+<div class="card">
+<div class="muted">الاستهلاك منذ بداية الدورة</div>
+<h1 id="reportUsed"></h1>
+<div class="progress">
+<div class="fill" id="reportBar"></div>
+</div>
+<div id="reportPercent"></div>
+</div>
+
+<div class="card">
+<h2>سجل تحديث الرصيد</h2>
+<div id="history"></div>
+</div>
+
+<div class="card">
+<h2>الدورات السابقة</h2>
+<div id="oldCycles"></div>
+</div>
+</section>
+
+<section class="page" id="settings">
+<h1>⚙️ الإعدادات</h1>
+
+<div class="card">
+<label>حجم الباقة بالجيجابايت</label>
+<input id="packageSize" inputmode="decimal">
+
+<label>يوم التجديد الشهري (1 إلى 28)</label>
+<input id="renewDay" inputmode="numeric">
+
+<button onclick="saveSettings()">حفظ الإعدادات</button>
+</div>
+
+<div class="card">
+<h2>معلومات الراوتر</h2>
+<p>LG GAPM-7100</p>
+<p dir="ltr">192.168.29.1</p>
+<a href="http://192.168.29.1"
+target="_blank" rel="noopener noreferrer"
+class="button secondary">فتح لوحة التحكم</a>
+</div>
+
+<div class="card">
+<h2>إدارة البيانات</h2>
+<button onclick="newCycle()" class="secondary">
+بدء دورة جديدة يدويًا
+</button>
+<button onclick="resetAll()" class="danger">
+مسح جميع البيانات
+</button>
+</div>
+
+<div class="card">
+<h2>عن التطبيق</h2>
+<p>NetControl V1.0</p>
+<p>البيانات محفوظة محليًا على جهازك.
+التطبيق لا يتصل تلقائيًا بحساب WE أو الراوتر،
+ولا يفرض حدود استخدام فعلية على الشبكة.</p>
+</div>
+</section>
+
+<center>NetControl • Made for Ahmed</center>
+</main>
+
+<nav>
+<button class="active" onclick="showPage('home',0)">
+<span>🏠</span>الرئيسية
+</button>
+<button onclick="showPage('devices',1)">
+<span>📱</span>الأجهزة
+</button>
+<button onclick="showPage('reports',2)">
+<span>📊</span>التقارير
+</button>
+<button onclick="showPage('settings',3)">
+<span>⚙️</span>الإعدادات
+</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "netcontrol_ahmed_v1";
+
+function num(value){
+ if(value===null || String(value).trim()==="") return NaN;
+ return Number(String(value)
+ .replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c))
+ .replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c))
+ .replace(/[٫,،]/g,"."));
+}
+
+function fmt(n){
+ return Number(n.toFixed(2)).toString();
+}
+
+function cycleKey(day){
+ const n=new Date();
+ return new Date(
+ n.getFullYear(),
+ n.getMonth()-(n.getDate()<day?1:0),
+ day
+ ).getTime();
+}
+
+function initial(){
+ return {
+ total:210,
+ left:40,
+ day:2,
+ cycle:cycleKey(2),
+ devices:[],
+ history:[{date:Date.now(),left:40}],
+ oldCycles:[],
+ estimated:true,
+ pending:false
+ };
+}
+
+let db;
+try{
+ db=JSON.parse(localStorage.getItem(KEY))||initial();
+}catch{
+ db=initial();
+}
+
+function save(){
+ try{
+ localStorage.setItem(KEY,JSON.stringify(db));
+ }catch{
+ $("storageWarning").innerHTML=
+ '<div class="notice">تعذر حفظ البيانات محليًا. قد تفقد التغييرات عند الإغلاق.</div>';
+ }
+}
+
+function archive(){
+ db.oldCycles.unshift({
+ date:db.cycle,
+ total:db.total,
+ left:db.left
+ });
+ db.oldCycles=db.oldCycles.slice(0,24);
+}
+
+function checkCycle(){
+ const c=cycleKey(db.day);
+ if(c>db.cycle){
+ archive();
+ db.cycle=c;
+ db.left=db.total;
+ db.devices.forEach(d=>d.used=0);
+ db.history=[];
+ db.pending=true;
+ db.estimated=true;
+ save();
+ }
+}
+
+function getAlloc(){
+ return db.devices.reduce((s,d)=>s+d.quota,0);
+}
+
+function showPage(page,index){
+ document.querySelectorAll(".page")
+ .forEach(p=>p.classList.remove("active"));
+ $(page).classList.add("active");
+ document.querySelectorAll("nav button")
+ .forEach((b,i)=>b.classList.toggle("active",i===index));
+ render();
+ window.scrollTo(0,0);
+}
+
+function render(){
+ checkCycle();
+
+ const now=new Date();
+ const next=new Date(
+ now.getFullYear(),
+ now.getMonth()+(now.getDate()>=db.day?1:0),
+ db.day
+ );
+
+ const days=Math.max(1,Math.round(
+ (Date.UTC(next.getFullYear(),next.getMonth(),next.getDate())
+ -Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))
+ /86400000));
+
+ const ratio=db.left/db.total*100;
+ const used=db.total-db.left;
+ const allocated=getAlloc();
+
+ $("remaining").textContent=fmt(db.left);
+ $("percent").textContent=fmt(ratio)+"%";
+ $("total").textContent=fmt(db.total)+" GB";
+ $("used").textContent=fmt(used)+" GB";
+
+ const color=ratio<=20?"#ff647f":
+ ratio<=45?"#f5ae47":"#4de5b2";
+
+ $("percent").style.color=color;
+ $("ring").style.background=
+ `conic-gradient(${color} ${ratio}%,#433553 0)`;
+
+ $("days").textContent=days;
+ $("daily").textContent=fmt(db.left/days);
+ $("renewDate").textContent=
+ next.toLocaleDateString("ar-EG");
+
+ $("count").textContent=db.devices.length;
+ $("allocated").textContent=fmt(allocated)+" GB";
+
+ $("lastUpdated").textContent=db.history.length?
+ new Date(db.history[0].date).toLocaleDateString("ar-EG"):
+ "بانتظار التحديث";
+
+ $("freeQuota").textContent=
+ fmt(db.total-allocated)+" GB";
+
+ $("warning").innerHTML=db.pending?
+ '<div class="notice">بدأت دورة حسابية جديدة. حدّث الرصيد من My WE لتأكيد التجديد الفعلي.</div>':
+ ratio<=20?
+ '<div class="notice">⚠️ متبقي أقل من أو يساوي 20% من الباقة المسجلة. حافظ على استهلاكك.</div>':
+ "";
+
+ $("reportUsed").textContent=fmt(used)+" GB";
+ $("reportBar").style.width=(100-ratio)+"%";
+ $("reportPercent").textContent=
+ "استهلكت "+fmt(100-ratio)+"% من الباقة المسجلة";
+
+ $("packageSize").value=db.total;
+ $("renewDay").value=db.day;
+
+ renderDevices();
+
+ $("history").textContent="";
+ if(!db.history.length){
+ $("history").textContent="لا توجد تحديثات حتى الآن.";
+ }
+
+ db.history.forEach(h=>{
+ const p=document.createElement("p");
+ p.textContent=new Date(h.date).toLocaleString("ar-EG")
+ +" — "+fmt(h.left)+" GB متبقية";
+ $("history").appendChild(p);
+ });
+
+ $("oldCycles").textContent="";
+ if(!db.oldCycles.length){
+ $("oldCycles").textContent="لا توجد دورات سابقة.";
+ }
+
+ db.oldCycles.forEach(c=>{
+ const p=document.createElement("p");
+ p.textContent=new Date(c.date).toLocaleDateString("ar-EG")
+ +" — المستهلك المسجل: "+fmt(c.total-c.left)+" GB";
+ $("oldCycles").appendChild(p);
+ });
+
+ save();
+}
+
+function updateBalance(){
+ const v=num(prompt(
+ "اكتب عدد الجيجات المتبقية في My WE",
+ db.left
+ ));
+ if(!Number.isFinite(v)) return;
+ if(v<0||v>db.total){
+ alert("الرصيد يجب أن يكون بين صفر وحجم الباقة.");
+ return;
+ }
+
+ db.left=v;
+ db.pending=false;
+ db.estimated=false;
+ db.history.unshift({date:Date.now(),left:v});
+ db.history=db.history.slice(0,100);
+ render();
+}
+
+function addDevice(){
+ const name=$("deviceName").value.trim();
+ const quota=num($("quota").value);
+
+ if(!name||!Number.isFinite(quota)||quota<=0){
+ alert("اكتب اسم الجهاز وحصة صحيحة.");
+ return;
+ }
+
+ if(getAlloc()+quota>db.total+0.000001){
+ alert("الحصص أكبر من حجم الباقة.");
+ return;
+ }
+
+ db.devices.push({name,quota,used:0});
+ $("deviceName").value="";
+ $("quota").value="";
+ render();
+}
+
+function renderDevices(){
+ const list=$("deviceList");
+ list.textContent="";
+
+ if(!db.devices.length){
+ const p=document.createElement("p");
+ p.textContent="لم تضف أجهزة بعد.";
+ list.appendChild(p);
+ }
+
+ db.devices.forEach((d,i)=>{
+ const left=d.quota-d.used;
+ const percentage=Math.min(100,d.used/d.quota*100);
+ const card=document.createElement("div");
+ card.className="card";
+
+ card.innerHTML=`
+ <div class="row">
+ <div class="deviceName"></div>
+ <span class="${left<=0?'red':'green'}">
+ ${left<=0?'انتهت الحصة':'حصة متاحة'}
+ </span>
+ </div>
+ <div class="progress">
+ <div class="fill" style="width:${percentage}%;
+ background:${left<=0?'#ff647f':'#956aff'}"></div>
+ </div>
+ <div class="row">
+ <span class="muted">المستهلك</span>
+ <b>${fmt(d.used)} GB</b>
+ </div>
+ <br>
+ <div class="row">
+ <span class="muted">الحصة</span>
+ <b>${fmt(d.quota)} GB</b>
+ </div>
+ <br>
+ <div class="row">
+ <span class="muted">المتبقي</span>
+ <b class="${left<=0?'red':'green'}">
+ ${fmt(Math.max(0,left))} GB
+ </b>
+ </div>
+ <button onclick="editUsed(${i})">
+ تسجيل الاستهلاك
+ </button>
+ <div class="row">
+ <button class="secondary small"
+ onclick="editQuota(${i})">تعديل الحصة</button>
+ <button class="danger small"
+ onclick="removeDevice(${i})">حذف الجهاز</button>
+ </div>`;
+
+ card.querySelector(".deviceName").textContent="📱 "+d.name;
+ list.appendChild(card);
+ });
+}
+
+function editUsed(i){
+ const d=db.devices[i];
+ const v=num(prompt(
+ "إجمالي استهلاك الجهاز منذ بداية الدورة بالجيجا",
+ d.used
+ ));
+ if(!Number.isFinite(v)||v<0)return;
+ d.used=v;
+ render();
+}
+
+function editQuota(i){
+ const d=db.devices[i];
+ const v=num(prompt("الحصة الشهرية الجديدة",d.quota));
+ if(!Number.isFinite(v)||v<=0)return;
+
+ if(getAlloc()-d.quota+v>db.total+0.000001){
+ alert("الحصص تتجاوز حجم الباقة.");
+ return;
+ }
+
+ d.quota=v;
+ render();
+}
+
+function removeDevice(i){
+ if(confirm("هل تريد حذف الجهاز؟")){
+ db.devices.splice(i,1);
+ render();
+ }
+}
+
+function saveSettings(){
+ const total=num($("packageSize").value);
+ const day=num($("renewDay").value);
+
+ if(!Number.isFinite(total)||total<=0||
+ !Number.isInteger(day)||day<1||day>28){
+ alert("تأكد من صحة الإعدادات.");
+ return;
+ }
+
+ if(total<getAlloc()||total<db.left){
+ alert("حجم الباقة أقل من الحصص أو الرصيد المسجل.");
+ return;
+ }
+
+ db.total=total;
+ db.day=day;
+ db.cycle=cycleKey(day);
+ render();
+ alert("تم حفظ الإعدادات بنجاح.");
+}
+
+function newCycle(){
+ if(!confirm("بدء دورة جديدة وتصفير استهلاك الأجهزة؟"))return;
+ archive();
+ db.left=db.total;
+ db.cycle=cycleKey(db.day);
+ db.devices.forEach(d=>d.used=0);
+ db.history=[];
+ db.pending=true;
+ render();
+}
+
+function resetAll(){
+ if(confirm("مسح كل البيانات والعودة للإعدادات الأصلية؟")){
+ db=initial();
+ render();
+ }
+}
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden)render();
+});
+
+render();
+</script>
+</body>
+</html>
